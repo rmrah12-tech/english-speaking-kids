@@ -357,9 +357,9 @@ h1,h2,h3,p{margin:0}
    1. 학습 데이터
    ========================================================= */
 var LEVELS = {
-  basic: { name:'기초', emoji:'🌱', sub:'1~2학년 · 첫 문장' },
-  mid:   { name:'초등 중학년', emoji:'🌿', sub:'3~4학년 · 생활 문장' },
-  high:  { name:'초등 고학년', emoji:'🌳', sub:'5~6학년 · 길게 말하기' }
+  basic: { name:'기초', enName:'Basic · Grades 1–2', emoji:'🌱', sub:'1~2학년 · 첫 문장' },
+  mid:   { name:'초등 중학년', enName:'Grades 3–4', emoji:'🌿', sub:'3~4학년 · 생활 문장' },
+  high:  { name:'초등 고학년', enName:'Grades 5–6', emoji:'🌳', sub:'5~6학년 · 길게 말하기' }
 };
 
 var SITUATIONS = [
@@ -1086,6 +1086,7 @@ function renderWords(words){
   return words.map(function(w, i){
     var txt = w.w;
     if (i === 0 && txt) txt = txt.charAt(0).toUpperCase() + txt.slice(1);
+    if (txt === 'i') txt = 'I';
     return '<span class="w ' + w.status + '">' + esc(txt) + '</span>';
   }).join('');
 }
@@ -1169,7 +1170,7 @@ function talkListHtml(){
       '<button class="sit-card" style="--sit-bg:' + sit.bg + ';--sit-color:' + sit.color + '" data-action="open-situation" data-id="' + sit.id + '">' +
         '<span class="sit-emoji" aria-hidden="true">' + sit.emoji + '</span>' +
         '<span class="sit-title">' + esc(enOn ? sit.en : sit.title) + '</span>' +
-        '<span class="sit-en">' + esc(enOn ? sit.lines.length + ' lines · Listen & repeat' : sit.en) + '</span>' +
+        '<span class="sit-en">' + esc(enOn ? 'Listen & repeat' : sit.en) + '</span>' +
         '<span class="sit-meta">' + sit.lines.length + (enOn ? ' lines' : '문장') + (done ? ' · <b>' + done + '/' + sit.lines.length + '</b>' + (enOn ? ' done' : ' 연습') : '') + '</span>' +
       '</button>';
   });
@@ -1329,10 +1330,10 @@ function renderFollowPanel(){
   ['basic','mid','high'].forEach(function(key){
     var L = LEVELS[key];
     html += '<button class="seg-btn ' + (lv === key ? 'active' : '') + '" data-action="set-level" data-level="' + key + '" role="tab" aria-selected="' + (lv === key ? 'true' : 'false') + '">' +
-      '<span>' + L.emoji + ' ' + esc(L.name) + '</span><small>10문장 · ' + esc(L.sub) + '</small></button>';
+      '<span>' + L.emoji + ' ' + esc(enOn ? L.enName : L.name) + '</span><small>' + (enOn ? '10 sentences' : '10문장 · ' + esc(L.sub)) + '</small></button>';
   });
   html += '</div>' +
-    '<div class="sec-head"><h3>' + LEVELS[lv].emoji + ' ' + esc(LEVELS[lv].name) + (enOn ? ' · 10 sentences' : ' 핵심 문장 10선') + '</h3>' +
+    '<div class="sec-head"><h3>' + LEVELS[lv].emoji + ' ' + esc(enOn ? LEVELS[lv].enName : LEVELS[lv].name) + (enOn ? ' · 10 sentences' : ' 핵심 문장 10선') + '</h3>' +
       '<span class="sec-sub">' + (enOn ? 'Today ' + doneCount + '/10' : '오늘 ' + doneCount + '/10 연습') + '</span></div>';
   list.forEach(function(s, i){
     var done = practicedToday(s.id);
@@ -1435,12 +1436,14 @@ function quizIntroHtml(){
     '</ul></div>' +
     '<div class="card"><h3>' + (enOn ? 'Choose a level' : '난이도 선택') + '</h3><div class="chip-grid">';
   [['all','전체','30문장'],['basic','🌱 기초','10문장'],['mid','🌿 초등 중학년','10문장'],['high','🌳 초등 고학년','10문장']].forEach(function(row){
-    html += '<button class="pick-chip ' + (lv === row[0] ? 'active' : '') + '" data-action="quiz-level" data-level="' + row[0] + '">' + row[1] + ' <small>' + row[2] + '</small></button>';
+    var lbl = enOn ? (row[0] === 'all' ? 'All' : (row[0] === 'basic' ? '🌱 Basic' : row[0] === 'mid' ? '🌿 Grades 3–4' : '🌳 Grades 5–6')) : row[1];
+    var sub = enOn ? (row[0] === 'all' ? '30 sentences' : '10 sentences') : row[2];
+    html += '<button class="pick-chip ' + (lv === row[0] ? 'active' : '') + '" data-action="quiz-level" data-level="' + row[0] + '">' + lbl + ' <small>' + sub + '</small></button>';
   });
   html += '</div></div>' +
     '<div class="best-banner">🏅 ' + (enOn ? 'Best score' : '내 최고 점수') + ': <b>' + (st.bestScore || 0) + (enOn ? ' pts' : '점') + '</b>' +
       (st.bestAccuracy ? ' <span style="font-size:11.5px;color:#8493ab">(' + (enOn ? 'avg accuracy ' : '평균 정확도 ') + (st.bestAccuracy || 0) + ')</span>' : '') +
-      ' <span style="margin-left:auto;font-size:11.5px;color:#8493ab">' + (enOn ? st.totalDays + ' days learned' : '지금까지 ' + st.totalDays + '일 학습') + '</span></div>' +
+      ' <span style="margin-left:auto;font-size:11.5px;color:#8493ab">' + (enOn ? 'Days learned: ' + st.totalDays : '지금까지 ' + st.totalDays + '일 학습') + '</span></div>' +
     '<button class="big-btn" data-action="quiz-start">' + (enOn ? 'Start the quiz 🚀' : '퀴즈 시작하기 🚀') + '</button>';
   return html;
 }
@@ -1452,7 +1455,7 @@ function quizPlayHtml(run){
   var target = run.qs[run.idx];
   var total = run.qs.length;
   var enOn = enOnly();
-  var lvl = LEVELS[target.level] || { emoji:'⭐', name:'문장' };
+  var lvl = LEVELS[target.level] || { emoji:'⭐', name:'문장', enName:'Sentence' };
   var pct = Math.round(((run.idx + (cur.phase === 'result' ? 1 : 0)) / total) * 100);
   var html = '' +
     '<div class="quiz-status">' +
@@ -1463,7 +1466,7 @@ function quizPlayHtml(run){
     '</div>' +
     '<div class="progress"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
     '<div class="card quiz-card">' +
-      '<div class="q-top"><span class="level-chip">' + lvl.emoji + ' ' + esc(lvl.name) + '</span><span class="q-num">Q' + (run.idx + 1) + ' / ' + total + '</span></div>';
+      '<div class="q-top"><span class="level-chip">' + lvl.emoji + ' ' + esc(enOn ? lvl.enName : lvl.name) + '</span><span class="q-num">Q' + (run.idx + 1) + ' / ' + total + '</span></div>';
   if (cur.phase === 'ask'){
     if (enOn){
       html += '' +
