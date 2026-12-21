@@ -1362,7 +1362,7 @@ function renderFollowPanel(){
 }
 
 /* ---------- 결과 박스 (공용) ---------- */
-function resultBoxHtml(res, heard, sentence, englishOnly){
+function resultBoxHtml(res, heard, sentence, englishOnly, mode){
   var html = '<div class="result-box">' +
     '<div class="result-row">' +
       '<div class="score-bubble ' + (res.score >= 70 ? 'good' : 'bad') + '"><span class="score-num">' + res.score + '</span><span class="score-unit">' + (englishOnly ? 'pts' : '점') + '</span></div>' +
@@ -1372,7 +1372,7 @@ function resultBoxHtml(res, heard, sentence, englishOnly){
   if (!englishOnly){
     html += '<div class="legend"><span class="w hit">초록</span> 맞은 단어 <span class="w miss">주황</span> 빠지거나 다른 단어</div>';
   }
-  if (heard) html += '<p class="heard-line">🎧 ' + (englishOnly ? 'You said: ' : '들은 말: ') + esc(heard) + '</p>';
+  if (heard) html += '<p class="heard-line">' + (mode === 'arrange' ? '🧩 ' + (englishOnly ? 'You made: ' : '만든 문장: ') : '🎧 ' + (englishOnly ? 'You said: ' : '들은 말: ')) + esc(heard) + '</p>';
   if (res.shortAnswer){
     html += '<div class="msg-box warn" style="margin-top:8px">💬 ' + (englishOnly
       ? 'Great speakers use full sentences! Tap the mic and say every word.'
@@ -1524,7 +1524,7 @@ function quizPlayHtml(run){
         '</div>' +
         '<div class="words">' + renderWords(res.words) + '</div>';
     if (!enOn) html += '<div class="legend"><span class="w hit">초록</span> 맞은 단어 <span class="w miss">주황</span> 빠지거나 다른 단어</div>';
-    if (cur.heard) html += '<p class="heard-line">🎧 ' + (enOn ? 'You said: ' : '들은 말: ') + esc(cur.heard) + '</p>';
+    if (cur.heard && cur.lastMode !== 'skip') html += '<p class="heard-line">' + (cur.lastMode === 'arrange' ? '🧩 ' + (enOn ? 'You made: ' : '만든 문장: ') : '🎧 ' + (enOn ? 'You said: ' : '들은 말: ')) + esc(cur.heard) + '</p>';
     if (cur.attempts.length > 1) html += '<p class="best-line">' + (enOn ? 'Best score for this question: ' : '이번 문제 최고 점수: ') + '<b>' + best.score + (enOn ? ' pts' : '점') + '</b></p>';
     html += '<p class="answer-line">' + (enOn ? 'Answer: ' : '정답: ') + '<b>' + esc(target.en) + '</b></p>';
     if (res.shortAnswer){
@@ -1740,7 +1740,7 @@ function practiceModalHtml(m){
     '</div>';
   }
   if (m.result){
-    html += resultBoxHtml(m.result, m.heard, s, enOn);
+    html += resultBoxHtml(m.result, m.heard, s, enOn, m.lastMode || m.mode);
   }
   html += '</div></div></div>';
   return html;
@@ -1788,9 +1788,11 @@ function feedbackHtml(fb){
       '</div>';
     });
   } else {
-    html += '<div class="empty-state" style="box-shadow:none;padding:14px 10px">' + (enOn
-      ? 'You have not practiced yet today. Try the sentences below!'
-      : '아직 오늘 연습한 문장이 없어요. 아래 추천 문장으로 시작해 볼까요?') + '</div>';
+    html += '<div class="empty-state" style="box-shadow:none;padding:14px 10px">' + (fb.practicedCount > 0
+      ? (enOn ? 'You practiced ' + fb.practicedCount + ' lines today! Great sentences (70+ pts) will show up here.'
+               : '오늘 ' + fb.practicedCount + '문장을 연습했어요! 70점 넘는 멋진 문장이 나오면 여기에 보여 줄게요. 💪')
+      : (enOn ? 'You have not practiced yet today. Try the sentences below!'
+               : '아직 오늘 연습한 문장이 없어요. 아래 추천 문장으로 시작해 볼까요?')) + '</div>';
   }
   html += '</div><div class="fb-section"><h3>📌 ' + (enOn ? 'Sentences to try next' : '다음에 써볼 추천 문장') + '</h3>';
   fb.recs.forEach(function(item){
@@ -1900,7 +1902,7 @@ function handleModalSpeech(text){
   }
   var res = gradeSentence(s.en, heard, enOnly());
   m.msg = '';
-  m.heard = heard; m.result = res;
+  m.heard = heard; m.result = res; m.lastMode = 'speak';
   var rec = recordPractice(s, res.score);
   renderModal(); updateTopStat();
   if (rec.gotStar) toast('⭐ 별 +1! ' + t('오늘 이 문장을 멋지게 말했어요!', 'You said this sentence beautifully!'));
@@ -1923,9 +1925,10 @@ function modalArrangeCheck(){
   } else {
     res = gradeSentence(s.en, joined, enOnly());
     res.score = Math.min(res.score, 65);
+    res.shortAnswer = false;
     res.feedback = enOnly() ? 'Not quite! Check the word order and try again.' : '아쉬워요! 단어 순서를 다시 확인해 봐요.';
   }
-  m.result = res; m.heard = joined; m.msg = '';
+  m.result = res; m.heard = joined; m.msg = ''; m.lastMode = 'arrange';
   var rec = recordPractice(s, res.score);
   renderModal(); updateTopStat();
   if (rec.gotStar) toast('⭐ 별 +1! ' + t('멋져요!', 'Great job!'));
@@ -1935,7 +1938,7 @@ function modalSelfCheckGood(){
   var s = SENTENCES[m.sentenceId];
   m.result = { score:100, words:canonicalTokens(s.en).map(function(w){ return { w:w, status:'hit' }; }),
     feedback: enOnly() ? '🌟 You read it aloud three times! Awesome!' : '🌟 스스로 잘 읽었다고 확인했어요! 멋져요!' };
-  m.msg = '';
+  m.msg = ''; m.heard = ''; m.lastMode = 'check';
   var rec = recordPractice(s, 100);
   renderModal(); updateTopStat();
   if (rec.gotStar) toast('⭐ 별 +1! ' + t('스스로 잘 읽었어요!', 'You read it aloud!'));
@@ -2103,7 +2106,7 @@ function handleQuizSpeech(text){
   var res = gradeSentence(target.en, heard, enOnly());
   var ms = Date.now() - run.qStart;
   cur.attempts.push({ score:res.score, ms:ms, mode:'speak' });
-  cur.heard = heard; cur.lastResult = res; cur.phase = 'result'; cur.msg = '';
+  cur.heard = heard; cur.lastResult = res; cur.phase = 'result'; cur.msg = ''; cur.lastMode = 'speak';
   recordPractice(target, res.score);
   updateTopStat();
   renderQuizPanel();
@@ -2126,11 +2129,12 @@ function quizArrangeCheck(){
   } else {
     res = gradeSentence(target.en, joined, enOnly());
     res.score = Math.min(res.score, 65);
+    res.shortAnswer = false;
     res.feedback = enOnly() ? 'Not quite! Check the word order and try again next time.' : '아쉬워요! 단어 순서를 다시 확인해 봐요.';
   }
   var ms = Date.now() - run.qStart;
   cur.attempts.push({ score:res.score, ms:ms, mode:'arrange' });
-  cur.heard = joined; cur.lastResult = res; cur.phase = 'result'; cur.msg = '';
+  cur.heard = joined; cur.lastResult = res; cur.phase = 'result'; cur.msg = ''; cur.lastMode = 'arrange';
   recordPractice(target, res.score);
   updateTopStat();
   renderQuizPanel();
@@ -2145,7 +2149,7 @@ function quizSkip(){
   cur.lastResult = { score:0, shortAnswer:false,
     words:canonicalTokens(target.en).map(function(w){ return { w:w, status:'miss' }; }),
     feedback: enOnly() ? 'Let\'s remember the answer and try it next time!' : '정답을 잘 기억해 두었다가 다음에 꼭 말해 봐요!' };
-  cur.heard = ''; cur.phase = 'result'; cur.msg = '';
+  cur.heard = ''; cur.phase = 'result'; cur.msg = ''; cur.lastMode = 'skip';
   cur.attempts.push({ score:0, ms: Date.now() - run.qStart, mode:'skip' });
   addReviewOnly(target, 0);
   renderQuizPanel();
@@ -2203,7 +2207,8 @@ function buildFeedback(){
   (day.practiced || []).forEach(function(id){ doneToday[id] = true; });
   var wellDone = Object.keys(scores).map(function(id){
     return SENTENCES[id] ? { s:SENTENCES[id], score:scores[id] } : null;
-  }).filter(function(x){ return !!x; }).sort(function(a, b){ return b.score - a.score; }).slice(0, 3);
+  }).filter(function(x){ return !!x && x.score >= 70; }).sort(function(a, b){ return b.score - a.score; }).slice(0, 3);
+  var practicedCount = (day.practiced && day.practiced.length) || 0;
   var recs = [];
   /* 1) 다시 연습할 문장 중 오늘 안 한 것 */
   var reviewIds = Object.keys(store.review || {}).sort(function(a, b){
@@ -2232,7 +2237,7 @@ function buildFeedback(){
     });
   }
   var idx = (new Date().getDate() + new Date().getMonth()) % FOLLOW_CLOSING_GREETINGS.length;
-  return { greeting: FOLLOW_CLOSING_GREETINGS[idx], wellDone: wellDone, recs: recs.slice(0, 2) };
+  return { greeting: FOLLOW_CLOSING_GREETINGS[idx], wellDone: wellDone, recs: recs.slice(0, 2), practicedCount: practicedCount };
 }
 function openFeedback(){
   abortRecognition(); cancelSpeech();
@@ -2297,6 +2302,10 @@ document.addEventListener('click', function(e){
       if (enOnly() && ui.modal && ui.modal.mode === 'mic' && !ui.modal.result){
         s = SENTENCES[ui.modal.sentenceId];
         if (s) setTimeout(function(){ if (ui.modal && ui.modal.sentenceId === s.id) speak(s.en, 0.75); }, 320);
+      }
+      if (enOnly() && ui.tab === 'quiz' && quizState.run && quizState.run.cur && quizState.run.cur.phase === 'ask'){
+        var qt = quizState.run.qs[quizState.run.idx];
+        if (qt) setTimeout(function(){ if (quizState.run && ui.tab === 'quiz') speak(qt.en, 0.75); }, 350);
       }
       break;
     }
