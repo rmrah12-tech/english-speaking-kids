@@ -1330,7 +1330,7 @@ function renderFollowPanel(){
   ['basic','mid','high'].forEach(function(key){
     var L = LEVELS[key];
     html += '<button class="seg-btn ' + (lv === key ? 'active' : '') + '" data-action="set-level" data-level="' + key + '" role="tab" aria-selected="' + (lv === key ? 'true' : 'false') + '">' +
-      '<span>' + L.emoji + ' ' + esc(enOn ? L.enName : L.name) + '</span><small>' + (enOn ? '10 sentences' : '10문장 · ' + esc(L.sub)) + '</small></button>';
+      '<span>' + L.emoji + ' ' + esc(enOn ? L.enName : L.name) + '</span><small>' + (enOn ? '10 sentences' : '10문장') + '</small></button>';
   });
   html += '</div>' +
     '<div class="sec-head"><h3>' + LEVELS[lv].emoji + ' ' + esc(enOn ? LEVELS[lv].enName : LEVELS[lv].name) + (enOn ? ' · 10 sentences' : ' 핵심 문장 10선') + '</h3>' +
