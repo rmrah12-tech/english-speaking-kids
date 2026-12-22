@@ -366,10 +366,10 @@ var SITUATIONS = [
   {
     id:'greet', emoji:'👋', title:'인사·자기소개', en:'Greetings & Introductions', color:'#d97706', bg:'#fff3d6',
     desc:'처음 만난 친구에게 내 소개를 해 봐요!',
-    speakers:{ A:{ name:'민수', emoji:'🧒' }, B:{ name:'엠마', emoji:'👧' } },
+    speakers:{ A:{ name:'이안', emoji:'🧒' }, B:{ name:'엠마', emoji:'👧' } },
     lines:[
-      { id:'d-greet-1', who:'A', en:'Hi! My name is Minsu. Nice to meet you.', ko:'안녕! 내 이름은 민수야. 만나서 반가워.' },
-      { id:'d-greet-2', who:'B', en:"Hello, Minsu! I'm Emma. Nice to meet you, too.", ko:'안녕, 민수야! 나는 엠마야. 나도 만나서 반가워.' },
+      { id:'d-greet-1', who:'A', en:'Hi! My name is Ian. Nice to meet you.', ko:'안녕! 내 이름은 이안이야. 만나서 반가워.' },
+      { id:'d-greet-2', who:'B', en:"Hello, Ian! I'm Emma. Nice to meet you, too.", ko:'안녕, 이안아! 나는 엠마야. 나도 만나서 반가워.' },
       { id:'d-greet-3', who:'A', en:'How old are you?', ko:'너는 몇 살이니?' },
       { id:'d-greet-4', who:'B', en:"I'm ten years old. How about you?", ko:'나는 열 살이야. 너는?' },
       { id:'d-greet-5', who:'A', en:"I'm eleven. I'm in the fifth grade.", ko:'나는 열한 살이야. 5학년이야.' },
@@ -379,7 +379,7 @@ var SITUATIONS = [
   {
     id:'school', emoji:'🏫', title:'학교·친구', en:'School & Friends', color:'#2563eb', bg:'#e3f0ff',
     desc:'학교에서 친구와 반갑게 이야기해 봐요!',
-    speakers:{ A:{ name:'지우', emoji:'🧒' }, B:{ name:'수아', emoji:'👧' } },
+    speakers:{ A:{ name:'하준', emoji:'🧒' }, B:{ name:'수아', emoji:'👧' } },
     lines:[
       { id:'d-school-1', who:'A', en:'What class are you in?', ko:'너는 어느 반이니?' },
       { id:'d-school-2', who:'B', en:"I'm in Class 3, Grade 5.", ko:'나는 5학년 3반이야.', full:"I'm in Class 3, Grade 5, and my teacher is Mr. Kim." },
@@ -405,7 +405,7 @@ var SITUATIONS = [
   {
     id:'home', emoji:'🏠', title:'집·가족', en:'Home & Family', color:'#16a34a', bg:'#dcfce7',
     desc:'가족 사진을 보며 우리 가족을 소개해 봐요!',
-    speakers:{ A:{ name:'지민', emoji:'🧒' }, B:{ name:'친구', emoji:'👧' } },
+    speakers:{ A:{ name:'시우', emoji:'🧒' }, B:{ name:'친구', emoji:'👧' } },
     lines:[
       { id:'d-home-1', who:'A', en:'This is my family photo.', ko:'이것은 우리 가족 사진이야.' },
       { id:'d-home-2', who:'B', en:'Who is this? Is she your mom?', ko:'이분은 누구니? 엄마니?' },
@@ -418,7 +418,7 @@ var SITUATIONS = [
   {
     id:'hobby', emoji:'🐶', title:'취미·동물', en:'Hobbies & Animals', color:'#7c3aed', bg:'#ede9fe',
     desc:'내가 좋아하는 것과 반려동물을 이야기해 봐요!',
-    speakers:{ A:{ name:'도윤', emoji:'🧒' }, B:{ name:'하은', emoji:'👧' } },
+    speakers:{ A:{ name:'서준', emoji:'🧒' }, B:{ name:'하은', emoji:'👧' } },
     lines:[
       { id:'d-hobby-1', who:'A', en:'What is your hobby?', ko:'취미가 뭐니?' },
       { id:'d-hobby-2', who:'B', en:'I like drawing animals.', ko:'나는 동물 그리기를 좋아해.', full:'I like drawing animals because they are cute.' },
@@ -445,9 +445,9 @@ var SITUATIONS = [
 
 var FOLLOW = [
   /* 기초 */
-  { id:'f1', level:'basic', en:'Hello! My name is Minsu.', ko:'안녕! 내 이름은 민수야.',
+  { id:'f1', level:'basic', en:'Hello! My name is Ian.', ko:'안녕! 내 이름은 이안이야.',
     tip:"Hello는 입을 크게 벌려 '헬로우'처럼 발음해요.",
-    full:'Hello! My name is Minsu, and I am ten years old.' },
+    full:'Hello! My name is Ian, and I am ten years old.' },
   { id:'f2', level:'basic', en:'Nice to meet you.', ko:'만나서 반가워.',
     tip:"meet you는 '미-츄'처럼 이어서 부드럽게 말해요.",
     full:'Nice to meet you! I am happy to see you.' },
@@ -1669,7 +1669,7 @@ function renderRecordPanel(){
   html += '<p class="foot-note" style="text-align:center">' + (enOn
     ? '🔒 Your record is stored only in this browser (localStorage).'
     : '🔒 기록은 이 기기 브라우저(localStorage)에만 저장돼요. 다른 기기와 공유되지 않아요.') + '</p>' +
-    '<button class="reset-btn" data-action="reset-record">' + (enOn ? 'Erase my record' : '기록 지우기') + '</button>';
+    '<button class="reset-btn" data-action="reset-record">' + (enOn ? 'Erase my record' : '기록 삭제') + '</button>';
   el.innerHTML = html;
 }
 
